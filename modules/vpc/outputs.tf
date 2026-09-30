@@ -8,6 +8,6 @@ output "private_subnet_ids" {
 }
 
 output "public_subnet_ids" {
-  description = "List of public subnet IDs"
-  value       = [for k, v in aws_subnet.this : v.id if var.subnets[k].public]
+  description = "Map of public subnet IDs keyed by subnet name"
+  value       = { for k, v in aws_subnet.this : k => v.id if var.subnets[k].public }
 }

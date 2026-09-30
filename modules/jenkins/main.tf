@@ -111,13 +111,13 @@ resource "aws_vpc_security_group_ingress_rule" "allow_ssh" {
   ip_protocol = "tcp"
 }
 
-resource "aws_vpc_security_group_egress_rule" "allow_all_traffic_ipv4" {
+resource "aws_vpc_security_group_egress_rule" "allow_all_traffic_ipv4_jenkins" {
   security_group_id = aws_security_group.jenkins.id
    description = "Allow outbound traffic"
 
     from_port = 0
     to_port   = 0
-    protocol  = "-1"
+    ip_protocol  = "-1"
 
     cidr_ipv4 = "0.0.0.0/0"
 }
@@ -125,35 +125,36 @@ resource "aws_vpc_security_group_egress_rule" "allow_all_traffic_ipv4" {
 # }
 
 
-# # -------------------------
-# # Jenkins EC2
-# # -------------------------
+# -------------------------
+# Jenkins EC2
+# -------------------------
 
-# resource "aws_instance" "jenkins" {
-#   ami           = var.ami_id
-#   instance_type = var.instance_type
+resource "aws_instance" "jenkins" {
+  ami           = var.ami_id
+  instance_type = var.instance_type
 
-#   subnet_id = var.subnet_id
+  subnet_id = var.subnet_id
+  
+  key_name = var.key_name
 
-#   key_name = var.key_name
+  vpc_security_group_ids = [
+    aws_security_group.jenkins.id
+  ]
 
-#   vpc_security_group_ids = [
-#     aws_security_group.jenkins.id
-#   ]
+  iam_instance_profile = aws_iam_instance_profile.jenkins.name
+  associate_public_ip_address = true
 
-#   iam_instance_profile = aws_iam_instance_profile.jenkins.name
+  root_block_device {
+    volume_size = var.root_volume_size
+    volume_type = "gp3"
 
-#   root_block_device {
-#     volume_size = var.root_volume_size
-#     volume_type = "gp3"
+    encrypted = true
+  }
 
-#     encrypted = true
-#   }
-
-#   tags = merge(
-#     var.tags,
-#     {
-#       Name = var.name
-#     }
-#   )
-# }
+  tags = merge(
+    var.tags,
+    {
+      Name = var.name
+    }
+  )
+}

@@ -69,13 +69,13 @@ module "ecr" {
   mutability = "IMMUTABLE"
 
   services = [
-    "natours-frontend",
-    "natours-api-gateway",
-    "natours-auth-service",
-    "natours-tour-service",
-    "natours-review-service",
-    "natours-booking-service",
-    "natours-notification-service"
+    "natours-frontend-test",
+    "natours-api-gateway-test",
+    "natours-auth-service-test",
+    "natours-tour-service-test",
+    "natours-review-service-test",
+    "natours-booking-service-test",
+    "natours-notification-service-test"
   ]
 
   image_count_to_keep = 10
@@ -125,8 +125,12 @@ module "jenkins" {
   vpc_id = module.vpc.vpc_id
   subnet_id = module.vpc.public_subnet_ids["natours-public-us-east-1a"]
   ecr_repository_arns = values(module.ecr.repository_arns)
-  
   allowed_cidr = var.my_ip_cidr
+  
+  ami_id        = var.jenkins_ami_id
+  instance_type = var.jenkins_instance_type
+  key_name = var.jenkins_key_name
+  root_volume_size = 30
   
   
   
