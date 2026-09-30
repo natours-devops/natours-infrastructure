@@ -126,7 +126,7 @@ module "jenkins" {
   subnet_id = module.vpc.public_subnet_ids["natours-public-us-east-1a"]
   ecr_repository_arns = values(module.ecr.repository_arns)
   
-  
+  allowed_cidr = var.my_ip_cidr
   
   
   

@@ -9,3 +9,8 @@ variable "vpc_cidr" {
 variable "project_name" {
   type    = string
 }
+
+variable "my_ip_cidr" {
+  description = "Your public IP in CIDR notation"
+  type        = string
+}

@@ -80,52 +80,48 @@ resource "aws_iam_instance_profile" "jenkins" {
 # -------------------------
 # Security Group
 # -------------------------
+resource "aws_security_group" "jenkins" {
+  name        = "${var.name}-sg"
+  description = "Security group for Jenkins server"
+  vpc_id      = var.vpc_id
+  
+  tags = merge(
+  var.tags,
+  {
+    Name = "${var.name}-sg"
+  }
+  )
+}
 
+resource "aws_vpc_security_group_ingress_rule" "allpw_tls" {
+  security_group_id = aws_security_group.jenkins.id
 
-# resource "aws_security_group" "jenkins" {
-#   name        = "${var.name}-sg"
-#   description = "Security group for Jenkins server"
-#   vpc_id      = var.vpc_id
+  cidr_ipv4 = var.allowed_cidr
+  from_port   = 8080
+  to_port     = 8080
+  ip_protocol = "tcp"
+}
 
-#   # Jenkins Web UI
-#   ingress {
-#     description = "Jenkins Web UI"
+resource "aws_vpc_security_group_ingress_rule" "allow_ssh" {
+  security_group_id = aws_security_group.jenkins.id
 
-#     from_port = 8080
-#     to_port   = 8080
-#     protocol  = "tcp"
+  cidr_ipv4 = var.allowed_cidr
+  from_port   = 22
+  to_port     = 22
+  ip_protocol = "tcp"
+}
 
-#     cidr_blocks = var.jenkins_allowed_cidr
-#   }
+resource "aws_vpc_security_group_egress_rule" "allow_all_traffic_ipv4" {
+  security_group_id = aws_security_group.jenkins.id
+   description = "Allow outbound traffic"
 
-#   # SSH
-#   ingress {
-#     description = "SSH"
+    from_port = 0
+    to_port   = 0
+    protocol  = "-1"
 
-#     from_port = 22
-#     to_port   = 22
-#     protocol  = "tcp"
+    cidr_ipv4 = "0.0.0.0/0"
+}
 
-#     cidr_blocks = var.ssh_allowed_cidr
-#   }
-
-#   # Outbound internet access
-#   egress {
-#     description = "Allow outbound traffic"
-
-#     from_port = 0
-#     to_port   = 0
-#     protocol  = "-1"
-
-#     cidr_blocks = ["0.0.0.0/0"]
-#   }
-
-#   tags = merge(
-#     var.tags,
-#     {
-#       Name = "${var.name}-sg"
-#     }
-#   )
 # }
 
 

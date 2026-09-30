@@ -23,3 +23,8 @@ variable "ecr_repository_arns" {
   description = "ECR repository ARNs Jenkins can access"
   type        = list(string)
 }
+
+variable "allowed_cidr" {
+  description = "CIDR blocks allowed to access"
+  type        =  string
+}
