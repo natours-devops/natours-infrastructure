@@ -1,0 +1,163 @@
+# -------------------------
+# IAM Role
+# -------------------------
+
+resource "aws_iam_role" "jenkins" {
+  name = "${var.name}-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+
+    Statement = [
+      {
+        Effect = "Allow"
+
+        Principal = {
+          Service = "ec2.amazonaws.com"
+        }
+
+        Action = "sts:AssumeRole"
+      }
+    ]
+  })
+
+  tags = var.tags
+}
+
+resource "aws_iam_policy" "jenkins" {
+  name        = "${var.name}-policy"
+  description = "Permissions required by Jenkins"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+
+    Statement = [
+      {
+        Effect = "Allow"
+
+        Action = [
+          "ecr:GetAuthorizationToken"
+        ]
+
+        Resource = "*"
+      },
+
+      {
+        Effect = "Allow"
+
+        Action = [
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:CompleteLayerUpload",
+          "ecr:InitiateLayerUpload",
+          "ecr:PutImage",
+          "ecr:UploadLayerPart",
+          "ecr:BatchGetImage",
+          "ecr:DescribeRepositories",
+          "ecr:ListImages"
+        ]
+
+        Resource = var.ecr_repository_arns
+      }
+    ]
+  })
+
+  tags = var.tags
+}
+
+resource "aws_iam_role_policy_attachment" "jenkins" {
+  role       = aws_iam_role.jenkins.name
+  policy_arn = aws_iam_policy.jenkins.arn
+}
+
+resource "aws_iam_instance_profile" "jenkins" {
+  name = "${var.name}-profile"
+  role = aws_iam_role.jenkins.name
+
+  tags = var.tags
+}
+
+
+# -------------------------
+# Security Group
+# -------------------------
+
+
+# resource "aws_security_group" "jenkins" {
+#   name        = "${var.name}-sg"
+#   description = "Security group for Jenkins server"
+#   vpc_id      = var.vpc_id
+
+#   # Jenkins Web UI
+#   ingress {
+#     description = "Jenkins Web UI"
+
+#     from_port = 8080
+#     to_port   = 8080
+#     protocol  = "tcp"
+
+#     cidr_blocks = var.jenkins_allowed_cidr
+#   }
+
+#   # SSH
+#   ingress {
+#     description = "SSH"
+
+#     from_port = 22
+#     to_port   = 22
+#     protocol  = "tcp"
+
+#     cidr_blocks = var.ssh_allowed_cidr
+#   }
+
+#   # Outbound internet access
+#   egress {
+#     description = "Allow outbound traffic"
+
+#     from_port = 0
+#     to_port   = 0
+#     protocol  = "-1"
+
+#     cidr_blocks = ["0.0.0.0/0"]
+#   }
+
+#   tags = merge(
+#     var.tags,
+#     {
+#       Name = "${var.name}-sg"
+#     }
+#   )
+# }
+
+
+# # -------------------------
+# # Jenkins EC2
+# # -------------------------
+
+# resource "aws_instance" "jenkins" {
+#   ami           = var.ami_id
+#   instance_type = var.instance_type
+
+#   subnet_id = var.subnet_id
+
+#   key_name = var.key_name
+
+#   vpc_security_group_ids = [
+#     aws_security_group.jenkins.id
+#   ]
+
+#   iam_instance_profile = aws_iam_instance_profile.jenkins.name
+
+#   root_block_device {
+#     volume_size = var.root_volume_size
+#     volume_type = "gp3"
+
+#     encrypted = true
+#   }
+
+#   tags = merge(
+#     var.tags,
+#     {
+#       Name = var.name
+#     }
+#   )
+# }

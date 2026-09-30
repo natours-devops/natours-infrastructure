@@ -116,3 +116,27 @@ module "pod-identity" {
 
   depends_on = [module.eks]
 }
+
+module "jenkins" {
+  source = "./modules/jenkins"
+  
+  name = "${var.project_name}-jenkins"
+  
+  vpc_id = module.vpc.vpc_id
+  subnet_id = module.vpc.public_subnet_ids["natours-public-us-east-1a"]
+  ecr_repository_arns = values(module.ecr.repository_arns)
+  
+  
+  
+  
+  
+  
+  
+  
+  tags = {
+    Project     = "natours"
+    Environment = "production"
+    Component   = "jenkins"
+  }
+
+}
