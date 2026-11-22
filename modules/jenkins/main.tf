@@ -50,9 +50,9 @@ resource "aws_iam_policy" "jenkins" {
           "ecr:CompleteLayerUpload",
           "ecr:InitiateLayerUpload",
           "ecr:PutImage",
+          "ecr:DescribeRepositories",
           "ecr:UploadLayerPart",
           "ecr:BatchGetImage",
-          "ecr:DescribeRepositories",
           "ecr:ListImages"
         ]
 
