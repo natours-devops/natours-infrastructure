@@ -107,10 +107,10 @@ module "pod-identity" {
       service_account = "notification-service-sa"
       role_arn        = module.iam.notification_service_role_arn
     }
-    all_services = {
+    backend_services = {
       namespace       = "default"
-      service_account = "all-services-sa"
-      role_arn        = module.iam.all_services_role_arn
+      service_account = "natours-backend-sa"
+      role_arn        = module.iam.backend_services_role_arn
     }
   }
 

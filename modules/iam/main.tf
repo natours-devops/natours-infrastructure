@@ -274,19 +274,19 @@ resource "aws_iam_policy" "secrets_manager" {
         "secretsmanager:GetSecretValue",
         "secretsmanager:DescribeSecret"
       ]
-      Resource = "arn:aws:secretsmanager:${var.aws_region}:${data.aws_caller_identity.current.account_id}:secret:natours/*"
+      Resource = "arn:aws:secretsmanager:${var.aws_region}:${data.aws_caller_identity.current.account_id}:secret:natours-prod-X8YUBQ"
     }]
   })
 }
 
-resource "aws_iam_role" "all_services" {
-  name               = "${var.cluster_name}-all-services-role"
+resource "aws_iam_role" "backend_services" {
+  name               = "${var.cluster_name}-backend-services-role"
   assume_role_policy = data.aws_iam_policy_document.assume_role.json
-  tags               = { Name = "${var.cluster_name}-all-services-role" }
+  tags               = { Name = "${var.cluster_name}-backend-services-role" }
 }
 
 resource "aws_iam_role_policy_attachment" "all_services_secrets" {
   policy_arn = aws_iam_policy.secrets_manager.arn
-  role       = aws_iam_role.all_services.name
+  role       = aws_iam_role.backend_services.name
 }
 
