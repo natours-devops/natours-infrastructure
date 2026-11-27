@@ -69,13 +69,13 @@ module "ecr" {
   mutability = "IMMUTABLE"
 
   services = [
-    "natours-frontend-test",
-    "natours-api-gateway-test",
-    "natours-auth-service-test",
-    "natours-tour-service-test",
-    "natours-review-service-test",
-    "natours-booking-service-test",
-    "natours-notification-service-test"
+    "natours-frontend",
+    "natours-api-gateway",
+    "natours-auth-service",
+    "natours-tour-service",
+    "natours-review-service",
+    "natours-booking-service",
+    "natours-notification-service"
   ]
 
   image_count_to_keep = 10
