@@ -18,6 +18,6 @@ output "notification_service_role_arn" {
   value = aws_iam_role.notification_service.arn
 }
 
-output "all_services_role_arn" {
-  value = aws_iam_role.all_services.arn
+output "backend_services_role_arn" {
+  value = aws_iam_role.backend_services.arn
 }

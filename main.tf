@@ -107,12 +107,40 @@ module "pod-identity" {
       service_account = "notification-service-sa"
       role_arn        = module.iam.notification_service_role_arn
     }
-    all_services = {
+    backend_services = {
       namespace       = "default"
-      service_account = "all-services-sa"
-      role_arn        = module.iam.all_services_role_arn
+      service_account = "natours-backend-sa"
+      role_arn        = module.iam.backend_services_role_arn
     }
   }
 
   depends_on = [module.eks]
+}
+
+module "jenkins" {
+  source = "./modules/jenkins"
+  
+  name = "${var.project_name}-jenkins"
+  
+  vpc_id = module.vpc.vpc_id
+  subnet_id = module.vpc.public_subnet_ids["natours-public-us-east-1a"]
+  ecr_repository_arns = values(module.ecr.repository_arns)
+  allowed_cidr = var.my_ip_cidr
+  
+  ami_id        = var.jenkins_ami_id
+  instance_type = var.jenkins_instance_type
+  key_name = var.jenkins_key_name
+  root_volume_size = 30
+  
+  
+  
+  
+  
+  
+  tags = {
+    Project     = "natours"
+    Environment = "production"
+    Component   = "jenkins"
+  }
+
 }
