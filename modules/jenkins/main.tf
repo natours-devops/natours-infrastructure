@@ -24,9 +24,9 @@ resource "aws_iam_role" "jenkins" {
   tags = var.tags
 }
 
-resource "aws_iam_policy" "jenkins" {
+resource "aws_iam_policy" "jenkins_ecr" {
   name        = "${var.name}-policy"
-  description = "Permissions required by Jenkins"
+  description = "Permissions required by Jenkins for ecr service"
 
   policy = jsonencode({
     Version = "2012-10-17"
@@ -64,9 +64,35 @@ resource "aws_iam_policy" "jenkins" {
   tags = var.tags
 }
 
-resource "aws_iam_role_policy_attachment" "jenkins" {
+resource "aws_iam_policy" "jenkins_ssm" {
+  name        = "natours-jenkins-ssm-policy"
+  description = "Allow Jenkins to read frontend parameters"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+
+    Statement = [
+      {
+        Effect = "Allow"
+
+        Action = [
+          "ssm:GetParameter"
+        ]
+
+        Resource = "arn:aws:ssm:us-east-1:772097700150:parameter/natours/frontend/*"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "jenkins_ecr" {
   role       = aws_iam_role.jenkins.name
-  policy_arn = aws_iam_policy.jenkins.arn
+  policy_arn = aws_iam_policy.jenkins_ecr.arn
+}
+
+resource "aws_iam_role_policy_attachment" "jenkins_ssm" {
+  role       = aws_iam_role.jenkins.name
+  policy_arn = aws_iam_policy.jenkins_ssm.arn
 }
 
 resource "aws_iam_instance_profile" "jenkins" {
