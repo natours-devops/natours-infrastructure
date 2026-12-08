@@ -50,3 +50,9 @@ variable "root_volume_size" {
   type        = number
   default     = 15
 }
+
+variable "eip_allocation_id" {
+  description = "Allocation ID of an existing Elastic IP to attach to Jenkins"
+  type        = string
+  default     = null
+}

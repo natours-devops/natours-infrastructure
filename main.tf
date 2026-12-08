@@ -69,13 +69,13 @@ module "ecr" {
   mutability = "IMMUTABLE"
 
   services = [
-    "natours-frontend",
-    "natours-api-gateway",
-    "natours-auth-service",
-    "natours-tour-service",
-    "natours-review-service",
-    "natours-booking-service",
-    "natours-notification-service"
+    "natours-frontend-test",
+    "natours-api-gateway-test",
+    "natours-auth-service-test",
+    "natours-tour-service-test",
+    "natours-review-service-test",
+    "natours-booking-service-test",
+    "natours-notification-service-test"
   ]
 
   image_count_to_keep = 10
@@ -131,6 +131,7 @@ module "jenkins" {
   instance_type = var.jenkins_instance_type
   key_name = var.jenkins_key_name
   root_volume_size = 30
+  eip_allocation_id = "eipalloc-053cb6d2800f5c65b"
   
   
   

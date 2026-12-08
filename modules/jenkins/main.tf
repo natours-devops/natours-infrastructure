@@ -184,3 +184,11 @@ resource "aws_instance" "jenkins" {
     }
   )
 }
+
+resource "aws_eip_association" "jenkins" {
+  count = var.eip_allocation_id == null ? 0 : 1
+
+  allocation_id       = var.eip_allocation_id
+  instance_id         = aws_instance.jenkins.id
+  allow_reassociation = false
+}
