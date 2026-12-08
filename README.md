@@ -4,9 +4,9 @@ The infrastructure root uses local state at `iac/terraform.tfstate`. The [persis
 
 ## Handoff to cluster bootstrap
 
-The operator or pipeline that owns the two states reads the outputs below and passes them as string input variables with the same names to the future cluster-bootstrap root. The bootstrap runner receives only those values, so it can use its own state without access to either source state file. [Terraform output command](https://developer.hashicorp.com/terraform/cli/commands/output)
+The operator or pipeline that owns the states reads the five `iac/` outputs below and passes them as string input variables to the [cluster-bootstrap root](cluster-bootstrap/README.md). The bootstrap runner uses its own state and receives only those values. The persistent stack outputs are available for a later application deployment. [Terraform output command](https://developer.hashicorp.com/terraform/cli/commands/output)
 
-| Source root | Output | Bootstrap use |
+| Source root | Output | Use |
 |---|---|---|
 | `iac/` | `eks_cluster_name` | Select the EKS cluster for AWS authentication. |
 | `iac/` | `eks_cluster_endpoint` | Connect to the Kubernetes API. |
