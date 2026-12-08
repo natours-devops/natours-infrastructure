@@ -15,7 +15,16 @@ terraform {
 
 locals {
   cluster_ca_certificate = base64decode(var.eks_cluster_certificate_authority_data)
-  eks_token_args         = ["eks", "get-token", "--cluster-name", var.eks_cluster_name, "--region", var.aws_region]
+  
+  eks_token_args = [
+    "eks",
+    "get-token",
+    "--cluster-name",
+    var.eks_cluster_name,
+    "--region",
+    var.aws_region
+  ]
+
 }
 
 provider "helm" {
