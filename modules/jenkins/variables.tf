@@ -29,6 +29,11 @@ variable "allowed_cidr" {
   type        =  string
 }
 
+variable "alb_security_group_id" {
+  description = "ID of the ALB security group allowed to reach Jenkins on port 8080."
+  type        = string
+}
+
 variable "ami_id" {
   description = "AMI ID for Jenkins EC2"
   type        = string

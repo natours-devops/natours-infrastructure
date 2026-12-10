@@ -137,6 +137,14 @@ resource "aws_vpc_security_group_ingress_rule" "allow_ssh" {
   ip_protocol = "tcp"
 }
 
+resource "aws_vpc_security_group_ingress_rule" "allow_http_from_alb" {
+  security_group_id            = aws_security_group.jenkins.id
+  referenced_security_group_id = var.alb_security_group_id
+  from_port                    = 8080
+  to_port                      = 8080
+  ip_protocol                  = "tcp"
+}
+
 resource "aws_vpc_security_group_egress_rule" "allow_all_traffic_ipv4_jenkins" {
   security_group_id = aws_security_group.jenkins.id
    description = "Allow outbound traffic"
@@ -191,4 +199,30 @@ resource "aws_eip_association" "jenkins" {
   allocation_id       = var.eip_allocation_id
   instance_id         = aws_instance.jenkins.id
   allow_reassociation = false
+}
+
+# -------------------------
+# Jenkins ALB target group
+# -------------------------
+
+resource "aws_lb_target_group" "jenkins" {
+  name        = "${var.name}-tg"
+  port        = 8080
+  protocol    = "HTTP"
+  target_type = "instance"
+  vpc_id      = var.vpc_id
+
+  health_check {
+    protocol = "HTTP"
+    path     = "/login"
+    matcher  = "200"
+  }
+
+  tags = var.tags
+}
+
+resource "aws_lb_target_group_attachment" "jenkins" {
+  target_group_arn = aws_lb_target_group.jenkins.arn
+  target_id        = aws_instance.jenkins.id
+  port             = aws_lb_target_group.jenkins.port
 }
