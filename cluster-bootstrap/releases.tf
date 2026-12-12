@@ -11,6 +11,9 @@ resource "helm_release" "argocd" {
   timeout = 600
 
   values = [yamlencode({
+    configs = {
+      params = { "server.insecure" = "true" }
+    }
     server = {
       service = { type = "ClusterIP" }
       ingress = { enabled = false }

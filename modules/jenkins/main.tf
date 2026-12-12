@@ -119,15 +119,6 @@ resource "aws_security_group" "jenkins" {
   )
 }
 
-resource "aws_vpc_security_group_ingress_rule" "allpw_tls" {
-  security_group_id = aws_security_group.jenkins.id
-
-  cidr_ipv4 = var.allowed_cidr
-  from_port   = 8080
-  to_port     = 8080
-  ip_protocol = "tcp"
-}
-
 resource "aws_vpc_security_group_ingress_rule" "allow_ssh" {
   security_group_id = aws_security_group.jenkins.id
 
