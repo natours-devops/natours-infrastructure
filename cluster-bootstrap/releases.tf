@@ -62,3 +62,42 @@ resource "helm_release" "metrics_server" {
   wait    = true
   timeout = 600
 }
+
+data "terraform_remote_state" "infrastructure" {
+  backend = "local"
+  config  = { path = "${path.module}/../terraform.tfstate" }
+}
+
+locals {
+  external_dns = data.terraform_remote_state.infrastructure.outputs.external_dns
+}
+
+resource "helm_release" "external_dns" {
+  name       = "external-dns"
+  namespace  = local.external_dns.namespace
+  repository = "https://kubernetes-sigs.github.io/external-dns/"
+  chart      = "external-dns"
+  version    = "1.24.0"
+
+  atomic  = true
+  wait    = true
+  timeout = 600
+
+  values = [yamlencode({
+    provider         = { name = "aws" }
+    sources          = ["ingress"]
+    domainFilters    = [local.external_dns.domain_name]
+    annotationFilter = "external-dns.kubernetes.io/alias=A"
+    policy           = "upsert-only"
+    registry         = "txt"
+    txtOwnerId       = local.external_dns.txt_owner_id
+    txtPrefix        = local.external_dns.txt_prefix
+    serviceAccount   = { create = true, name = local.external_dns.service_account }
+    extraArgs = {
+      "aws-zone-type"        = "public"
+      "zone-id-filter"       = local.external_dns.zone_id
+      "ingress-class"        = "alb"
+      "managed-record-types" = "A"
+    }
+  })]
+}

@@ -28,6 +28,16 @@ output "aws_region" {
   value       = var.aws_region
 }
 
+output "external_dns" {
+  description = "ExternalDNS settings shared with the cluster bootstrap stack."
+  value       = local.external_dns
+}
+
+output "external_dns_zone_id" {
+  description = "ID of the existing public zone used by ExternalDNS."
+  value       = local.external_dns.zone_id
+}
+
 output "ecr_repository_urls" {
   description = "All ECR repository URLs"
   value       = module.ecr.repository_urls

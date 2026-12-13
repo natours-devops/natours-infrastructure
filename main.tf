@@ -45,13 +45,21 @@ module "security_groups" {
   }
 }
 
-  module "iam" {
-    source                  = "./modules/iam"
-    cluster_name            = var.project_name
-    aws_region              = var.aws_region
-    # cluster_oidc_issuer_url = module.eks.cluster_oidc_issuer_url
-    sqs_queue_arn           = module.sqs.queue_arn
-    sqs_dlq_arn             = module.sqs.dlq_arn
+module "iam" {
+  source        = "./modules/iam"
+  cluster_name  = var.project_name
+  aws_region    = var.aws_region
+  sqs_queue_arn = module.sqs.queue_arn
+  sqs_dlq_arn   = module.sqs.dlq_arn
+
+  external_dns = {
+    zone_arn = data.aws_route53_zone.natours_public.arn
+    record_names = concat(
+      [local.external_dns.domain_name],
+      [for subdomain in ["www", "api", "jenkins", "argocd"] : "${subdomain}.${local.external_dns.domain_name}"],
+    )
+    txt_prefix = local.external_dns.txt_prefix
+  }
 }
 
 module "eks" {
@@ -62,6 +70,27 @@ module "eks" {
   cluster_role_arn = module.iam.cluster_role_arn
   node_role_arn    = module.iam.node_role_arn
 }
+
+data "terraform_remote_state" "persistent" {
+  backend = "local"
+  config  = { path = "${path.module}/persistent/terraform.tfstate" }
+}
+
+data "aws_route53_zone" "natours_public" {
+  zone_id = data.terraform_remote_state.persistent.outputs.hosted_zone_id
+}
+
+locals {
+  external_dns = {
+    zone_id         = data.aws_route53_zone.natours_public.zone_id
+    domain_name     = trimsuffix(data.aws_route53_zone.natours_public.name, ".")
+    namespace       = "kube-system"
+    service_account = "external-dns"
+    txt_owner_id    = var.project_name
+    txt_prefix      = "%%{record_type}-external-dns."
+  }
+}
+
 
 module "ecr" {
   source = "./modules/ecr"
@@ -92,6 +121,11 @@ module "pod-identity" {
   cluster_name = module.eks.cluster_name
 
   associations = {
+    external_dns = {
+      namespace       = local.external_dns.namespace
+      service_account = local.external_dns.service_account
+      role_arn        = module.iam.external_dns_role_arn
+    }
     alb_controller = {
       namespace       = "kube-system"
       service_account = "aws-load-balancer-controller"
