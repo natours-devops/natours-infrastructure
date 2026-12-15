@@ -147,14 +147,8 @@ module "jenkins" {
   root_volume_size = 30
   eip_allocation_id = "eipalloc-053cb6d2800f5c65b"
   
-  
-  
-  
-  
-  
   tags = {
     Project     = "natours"
-    Environment = "production"
     Component   = "jenkins"
   }
 

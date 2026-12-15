@@ -1,0 +1,27 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "route53:ListHostedZones",
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "route53:ListResourceRecordSets",
+      "Resource": ${jsonencode(zone_arn)}
+    },
+    {
+      "Effect": "Allow",
+      "Action": "route53:ChangeResourceRecordSets",
+      "Resource": ${jsonencode(zone_arn)},
+      "Condition": {
+        "ForAllValues:StringEquals": {
+          "route53:ChangeResourceRecordSetsActions": ["CREATE", "UPSERT"],
+          "route53:ChangeResourceRecordSetsRecordTypes": ["A", "TXT"],
+          "route53:ChangeResourceRecordSetsNormalizedRecordNames": ${jsonencode(record_names)}
+        }
+      }
+    }
+  ]
+}
