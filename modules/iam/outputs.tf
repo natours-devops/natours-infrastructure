@@ -6,6 +6,12 @@ output "node_role_arn" {
   value = aws_iam_role.node_role.arn
 }
 
+output "cloudwatch_role_arn" {
+  value = aws_iam_role.cloudwatch.arn
+
+  depends_on = [aws_iam_role_policy_attachment.cloudwatch]
+}
+
 output "alb_controller_role_arn" {
   value = aws_iam_role.alb_controller.arn
 }

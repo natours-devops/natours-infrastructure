@@ -71,6 +71,15 @@ module "eks" {
   node_role_arn    = module.iam.node_role_arn
 }
 
+module "observebility" {
+  source = "./modules/observebility"
+
+  cluster_name        = module.eks.cluster_name
+  cloudwatch_role_arn = module.iam.cloudwatch_role_arn
+
+  depends_on = [module.eks]
+}
+
 module "ecr" {
   source = "./modules/ecr"
 
