@@ -7,3 +7,9 @@ variable "cloudwatch_role_arn" {
   description = "IAM role ARN for the CloudWatch Observability add-on's Pod Identity"
   type        = string
 }
+
+variable "alert_email" {
+  description = "Email address to subscribe to the SNS alerts topic, or null"
+  type        = string
+  sensitive   = true
+}

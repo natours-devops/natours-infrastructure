@@ -28,6 +28,11 @@ output "aws_region" {
   value       = var.aws_region
 }
 
+output "alerts_topic_arn" {
+  description = "ARN of the SNS topic for CloudWatch alarm notifications."
+  value       = module.observebility.alerts_topic_arn
+}
+
 output "external_dns" {
   description = "ExternalDNS settings shared with the cluster bootstrap stack."
   value       = local.external_dns
