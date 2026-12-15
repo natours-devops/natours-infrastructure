@@ -21,3 +21,10 @@ output "notification_service_role_arn" {
 output "backend_services_role_arn" {
   value = aws_iam_role.backend_services.arn
 }
+
+output "external_dns_role_arn" {
+  description = "ARN of the ExternalDNS role after its Route 53 permissions are attached."
+  value       = aws_iam_role.external_dns.arn
+
+  depends_on = [aws_iam_policy.external_dns]
+}

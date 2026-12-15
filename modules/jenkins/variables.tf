@@ -29,6 +29,11 @@ variable "allowed_cidr" {
   type        =  string
 }
 
+variable "alb_security_group_id" {
+  description = "ID of the ALB security group allowed to reach Jenkins on port 8080."
+  type        = string
+}
+
 variable "ami_id" {
   description = "AMI ID for Jenkins EC2"
   type        = string
@@ -49,4 +54,10 @@ variable "root_volume_size" {
   description = "Root EBS volume size in GB"
   type        = number
   default     = 15
+}
+
+variable "eip_allocation_id" {
+  description = "Allocation ID of an existing Elastic IP to attach to Jenkins"
+  type        = string
+  default     = null
 }

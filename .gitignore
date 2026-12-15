@@ -9,3 +9,6 @@
 .terraform/
 
 Iac - 01
+README.md
+!cluster-bootstrap/README.md
+export-vars.sh

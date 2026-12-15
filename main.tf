@@ -45,13 +45,21 @@ module "security_groups" {
   }
 }
 
-  module "iam" {
-    source                  = "./modules/iam"
-    cluster_name            = var.project_name
-    aws_region              = var.aws_region
-    # cluster_oidc_issuer_url = module.eks.cluster_oidc_issuer_url
-    sqs_queue_arn           = module.sqs.queue_arn
-    sqs_dlq_arn             = module.sqs.dlq_arn
+module "iam" {
+  source        = "./modules/iam"
+  cluster_name  = var.project_name
+  aws_region    = var.aws_region
+  sqs_queue_arn = module.sqs.queue_arn
+  sqs_dlq_arn   = module.sqs.dlq_arn
+
+  external_dns = {
+    zone_arn = data.aws_route53_zone.natours_public.arn
+    record_names = concat(
+      [local.external_dns.domain_name],
+      [for subdomain in ["www", "api", "jenkins", "argocd"] : "${subdomain}.${local.external_dns.domain_name}"],
+    )
+    txt_prefix = local.external_dns.txt_prefix
+  }
 }
 
 module "eks" {
@@ -69,13 +77,13 @@ module "ecr" {
   mutability = "IMMUTABLE"
 
   services = [
-    "natours-frontend",
-    "natours-api-gateway",
-    "natours-auth-service",
-    "natours-tour-service",
-    "natours-review-service",
-    "natours-booking-service",
-    "natours-notification-service"
+    "natours-frontend-test",
+    "natours-api-gateway-test",
+    "natours-auth-service-test",
+    "natours-tour-service-test",
+    "natours-review-service-test",
+    "natours-booking-service-test",
+    "natours-notification-service-test"
   ]
 
   image_count_to_keep = 10
@@ -92,6 +100,11 @@ module "pod-identity" {
   cluster_name = module.eks.cluster_name
 
   associations = {
+    external_dns = {
+      namespace       = local.external_dns.namespace
+      service_account = local.external_dns.service_account
+      role_arn        = module.iam.external_dns_role_arn
+    }
     alb_controller = {
       namespace       = "kube-system"
       service_account = "aws-load-balancer-controller"
@@ -126,11 +139,13 @@ module "jenkins" {
   subnet_id = module.vpc.public_subnet_ids["natours-public-us-east-1a"]
   ecr_repository_arns = values(module.ecr.repository_arns)
   allowed_cidr = var.my_ip_cidr
+  alb_security_group_id = module.security_groups.alb_security_group_id
   
   ami_id        = var.jenkins_ami_id
   instance_type = var.jenkins_instance_type
   key_name = var.jenkins_key_name
   root_volume_size = 30
+  eip_allocation_id = "eipalloc-053cb6d2800f5c65b"
   
   
   

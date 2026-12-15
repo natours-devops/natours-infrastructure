@@ -19,3 +19,12 @@ variable "cluster_depends_on" {
 variable "aws_region" {
   type = string
 }
+
+variable "external_dns" {
+  description = "Hosted zone and record names that ExternalDNS is allowed to manage."
+  type = object({
+    zone_arn     = string
+    record_names = list(string)
+    txt_prefix   = string
+  })
+}

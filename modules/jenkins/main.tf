@@ -119,15 +119,6 @@ resource "aws_security_group" "jenkins" {
   )
 }
 
-resource "aws_vpc_security_group_ingress_rule" "allpw_tls" {
-  security_group_id = aws_security_group.jenkins.id
-
-  cidr_ipv4 = var.allowed_cidr
-  from_port   = 8080
-  to_port     = 8080
-  ip_protocol = "tcp"
-}
-
 resource "aws_vpc_security_group_ingress_rule" "allow_ssh" {
   security_group_id = aws_security_group.jenkins.id
 
@@ -135,6 +126,14 @@ resource "aws_vpc_security_group_ingress_rule" "allow_ssh" {
   from_port   = 22
   to_port     = 22
   ip_protocol = "tcp"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "allow_http_from_alb" {
+  security_group_id            = aws_security_group.jenkins.id
+  referenced_security_group_id = var.alb_security_group_id
+  from_port                    = 8080
+  to_port                      = 8080
+  ip_protocol                  = "tcp"
 }
 
 resource "aws_vpc_security_group_egress_rule" "allow_all_traffic_ipv4_jenkins" {
@@ -183,4 +182,38 @@ resource "aws_instance" "jenkins" {
       Name = var.name
     }
   )
+}
+
+resource "aws_eip_association" "jenkins" {
+  count = var.eip_allocation_id == null ? 0 : 1
+
+  allocation_id       = var.eip_allocation_id
+  instance_id         = aws_instance.jenkins.id
+  allow_reassociation = false
+}
+
+# -------------------------
+# Jenkins ALB target group
+# -------------------------
+
+resource "aws_lb_target_group" "jenkins" {
+  name        = "${var.name}-tg"
+  port        = 8080
+  protocol    = "HTTP"
+  target_type = "instance"
+  vpc_id      = var.vpc_id
+
+  health_check {
+    protocol = "HTTP"
+    path     = "/login"
+    matcher  = "200"
+  }
+
+  tags = var.tags
+}
+
+resource "aws_lb_target_group_attachment" "jenkins" {
+  target_group_arn = aws_lb_target_group.jenkins.arn
+  target_id        = aws_instance.jenkins.id
+  port             = aws_lb_target_group.jenkins.port
 }
