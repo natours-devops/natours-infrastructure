@@ -26,5 +26,5 @@ output "external_dns_role_arn" {
   description = "ARN of the ExternalDNS role after its Route 53 permissions are attached."
   value       = aws_iam_role.external_dns.arn
 
-  depends_on = [aws_iam_role_policy.external_dns]
+  depends_on = [aws_iam_policy.external_dns]
 }

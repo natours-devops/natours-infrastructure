@@ -100,12 +100,15 @@ resource "aws_iam_role_policy_attachment" "alb_controller" {
   role       = aws_iam_role.alb_controller.name
 }
 
+/*-------------------
+Role for the external_DNS
+----------------------*/
 resource "aws_iam_role" "external_dns" {
   name               = "${var.cluster_name}-external-dns-role"
   assume_role_policy = data.aws_iam_policy_document.assume_role.json
 }
 
-resource "aws_iam_role_policy" "external_dns" {
+resource "aws_iam_policy" "external_dns" {
   name = "route53-application-aliases"
 
   policy = jsonencode({
