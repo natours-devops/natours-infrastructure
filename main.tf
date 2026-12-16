@@ -160,6 +160,7 @@ module "observebility" {
   cluster_name        = module.eks.cluster_name
   cloudwatch_role_arn = module.iam.cloudwatch_role_arn
   alert_email         = var.alert_email
+  queue_name          = basename(module.sqs.queue_url)
   dlq_name            = basename(module.sqs.dlq_url)
 
   depends_on = [module.eks]

@@ -33,6 +33,11 @@ output "alerts_topic_arn" {
   value       = module.observebility.alerts_topic_arn
 }
 
+output "dashboard_url" {
+  description = "CloudWatch console URL for the Natours dashboard."
+  value       = module.observebility.dashboard_url
+}
+
 output "external_dns" {
   description = "ExternalDNS settings shared with the cluster bootstrap stack."
   value       = local.external_dns

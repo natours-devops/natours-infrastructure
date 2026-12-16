@@ -18,3 +18,8 @@ variable "dlq_name" {
   description = "SQS dead-letter queue name for the CloudWatch QueueName dimension"
   type        = string
 }
+
+variable "queue_name" {
+  description = "Main SQS queue name for the CloudWatch QueueName dimension"
+  type        = string
+}
