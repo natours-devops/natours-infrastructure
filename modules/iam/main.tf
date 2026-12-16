@@ -1,6 +1,3 @@
-data "aws_caller_identity" "current" {}
-data "aws_region" "current" {}
-
 data "aws_iam_policy_document" "assume_role" {
   statement {
     effect = "Allow"
@@ -170,7 +167,7 @@ resource "aws_iam_policy" "secrets_manager" {
   description = "Allows all services to read secrets from Secrets Manager"
 
   policy = templatefile("${path.module}/policies/secrets-manager-iam-policy.json.tftpl", {
-    secret_arn = "arn:aws:secretsmanager:${var.aws_region}:${data.aws_caller_identity.current.account_id}:secret:natours-prod-X8YUBQ"
+    secret_arn = var.secret_arn
   })
 }
 

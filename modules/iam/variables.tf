@@ -16,8 +16,9 @@ variable "cluster_depends_on" {
   default     = null
 }
 
-variable "aws_region" {
-  type = string
+variable "secret_arn" {
+  description = "ARN of the Secrets Manager secret shared by the Natours services."
+  type        = string
 }
 
 variable "external_dns" {

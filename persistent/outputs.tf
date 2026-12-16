@@ -22,3 +22,8 @@ output "jenkins_eip_allocation_id" {
   description = "Allocation ID of the Elastic IP reserved for Jenkins."
   value       = aws_eip.jenkins.allocation_id
 }
+
+output "natours_secret_arn" {
+  description = "ARN of the Natours application secret."
+  value       = aws_secretsmanager_secret.natours.arn
+}

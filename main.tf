@@ -48,9 +48,9 @@ module "security_groups" {
 module "iam" {
   source        = "./modules/iam"
   cluster_name  = var.project_name
-  aws_region    = var.aws_region
   sqs_queue_arn = module.sqs.queue_arn
   sqs_dlq_arn   = module.sqs.dlq_arn
+  secret_arn    = data.terraform_remote_state.persistent.outputs.natours_secret_arn
 
   external_dns = {
     zone_arn = data.aws_route53_zone.natours_public.arn
