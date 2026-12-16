@@ -71,12 +71,6 @@ resource "aws_iam_role_policy_attachment" "node_ecr_policy" {
   role       = aws_iam_role.node_role.name
 }
 
-resource "aws_iam_role_policy_attachment" "node_cloudwatch_policy" {
-  policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
-  role       = aws_iam_role.node_role.name
-}
-
-
 /* --------------------------
 ROLE 3: ALB Controller Role
 Method: EKS Pod Identity

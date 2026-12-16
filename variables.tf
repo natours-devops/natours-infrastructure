@@ -29,3 +29,15 @@ variable "jenkins_instance_type" {
   description = "EC2 instance type used for Jenkins"
   type        = string
 }
+
+variable "alert_email" {
+  description = "Email address for SNS alerts. Leave unset to create only the topic."
+  type        = string
+  default     = null
+  sensitive   = true
+
+  validation {
+    condition     = var.alert_email == null || can(regex("^[^\\s@]+@[^\\s@]+$", var.alert_email))
+    error_message = "alert_email must be an email address without spaces."
+  }
+}
