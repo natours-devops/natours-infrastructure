@@ -18,7 +18,7 @@ resource "aws_eks_addon" "cloudwatch_observability" {
   configuration_values = jsonencode({
     containerInsights = { enabled = true }
     containerLogs = {
-      enabled = true
+      enabled = false
       fluentBit = {
         config = {
           # Keep workload stdout/stderr collection and skip host and data-plane logs.

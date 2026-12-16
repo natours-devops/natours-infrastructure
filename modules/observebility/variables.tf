@@ -13,3 +13,8 @@ variable "alert_email" {
   type        = string
   sensitive   = true
 }
+
+variable "dlq_name" {
+  description = "SQS dead-letter queue name for the CloudWatch QueueName dimension"
+  type        = string
+}
