@@ -145,7 +145,7 @@ module "jenkins" {
   instance_type = var.jenkins_instance_type
   key_name = var.jenkins_key_name
   root_volume_size = 30
-  eip_allocation_id = "eipalloc-053cb6d2800f5c65b"
+  eip_allocation_id = data.terraform_remote_state.persistent.outputs.jenkins_eip_allocation_id
   
   tags = {
     Project     = "natours"

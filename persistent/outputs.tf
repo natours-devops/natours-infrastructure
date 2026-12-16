@@ -17,3 +17,8 @@ output "acm_certificate_arn" {
   description = "ARN of the validated ACM certificate for an ALB in us-east-1."
   value       = aws_acm_certificate_validation.public.certificate_arn
 }
+
+output "jenkins_eip_allocation_id" {
+  description = "Allocation ID of the Elastic IP reserved for Jenkins."
+  value       = aws_eip.jenkins.allocation_id
+}
