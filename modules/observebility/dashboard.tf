@@ -1,7 +1,8 @@
 locals {
-  dashboard_region = aws_cloudwatch_metric_alarm.eks_node_cpu.region
-  node_cpu_query   = one(aws_cloudwatch_metric_alarm.eks_node_cpu.metric_query).expression
-  alb_5xx_query    = one(aws_cloudwatch_metric_alarm.alb_5xx.metric_query).expression
+  dashboard_region  = aws_cloudwatch_metric_alarm.eks_node_cpu.region
+  node_cpu_query    = one(aws_cloudwatch_metric_alarm.eks_node_cpu.metric_query).expression
+  node_memory_query = one(aws_cloudwatch_metric_alarm.eks_node_memory.metric_query).expression
+  alb_5xx_query     = one(aws_cloudwatch_metric_alarm.alb_5xx.metric_query).expression
 
   dashboard_headings = [
     { title = "Alarm Overview", y = 0 },
@@ -23,9 +24,9 @@ locals {
       title      = "Memory utilization per worker node"
       x          = 12
       y          = 5
-      expression = replace(local.node_cpu_query, "node_cpu_utilization", "node_memory_utilization")
+      expression = local.node_memory_query
       axis       = { label = "Utilization (%)", min = 0, max = 100 }
-      threshold  = null
+      threshold  = aws_cloudwatch_metric_alarm.eks_node_memory.threshold
     },
     {
       title      = "Total requests"
@@ -99,6 +100,7 @@ resource "aws_cloudwatch_dashboard" "natours" {
         properties = {
           alarms = [
             aws_cloudwatch_metric_alarm.eks_node_cpu.arn,
+            aws_cloudwatch_metric_alarm.eks_node_memory.arn,
             aws_cloudwatch_metric_alarm.alb_5xx.arn,
             aws_cloudwatch_metric_alarm.dlq_messages_visible.arn,
           ]

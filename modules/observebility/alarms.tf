@@ -87,3 +87,31 @@ resource "aws_cloudwatch_metric_alarm" "eks_node_cpu" {
 
   depends_on = [aws_eks_addon.cloudwatch_observability]
 }
+
+resource "aws_cloudwatch_metric_alarm" "eks_node_memory" {
+  alarm_name          = "${var.cluster_name}-eks-node-memory"
+  alarm_description   = "An EKS worker node exceeded 80 percent average memory utilization in three one-minute periods."
+  evaluation_periods  = 3
+  datapoints_to_alarm = 3
+  threshold           = 80
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+
+  metric_query {
+    id          = "node_memory"
+    period      = 60
+    return_data = true
+
+    expression = <<-SQL
+      SELECT AVG(node_memory_utilization)
+      FROM SCHEMA("ContainerInsights", ClusterName, InstanceId, NodeName)
+      WHERE AWS.AccountId = CURRENT_ACCOUNT_ID()
+        AND ClusterName = '${var.cluster_name}'
+      GROUP BY NodeName, InstanceId
+      ORDER BY MAX() DESC
+    SQL
+  }
+
+  depends_on = [aws_eks_addon.cloudwatch_observability]
+}
