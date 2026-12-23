@@ -64,8 +64,12 @@ resource "helm_release" "metrics_server" {
 }
 
 data "terraform_remote_state" "infrastructure" {
-  backend = "local"
-  config  = { path = "${path.module}/../terraform.tfstate" }
+  backend = "s3"
+  config = {
+    bucket = "natours-terraform-state"
+    key    = "natours/infrastructure/terraform.tfstate"
+    region = "us-east-1"
+  }
 }
 
 locals {

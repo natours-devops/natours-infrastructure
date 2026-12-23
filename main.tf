@@ -48,9 +48,9 @@ module "security_groups" {
 module "iam" {
   source        = "./modules/iam"
   cluster_name  = var.project_name
-  aws_region    = var.aws_region
   sqs_queue_arn = module.sqs.queue_arn
   sqs_dlq_arn   = module.sqs.dlq_arn
+  secret_arn    = data.terraform_remote_state.persistent.outputs.natours_secret_arn
 
   external_dns = {
     zone_arn = data.aws_route53_zone.natours_public.arn
@@ -145,7 +145,7 @@ module "jenkins" {
   instance_type = var.jenkins_instance_type
   key_name = var.jenkins_key_name
   root_volume_size = 30
-  eip_allocation_id = "eipalloc-053cb6d2800f5c65b"
+  eip_allocation_id = data.terraform_remote_state.persistent.outputs.jenkins_eip_allocation_id
   
   tags = {
     Project     = "natours"

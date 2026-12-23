@@ -65,11 +65,6 @@ output "sqs_dlq_url" {
 }
 
 #output of the jenkins
-output "jenkins_private_ip" {
-  description = "Jenkins EC2 private IP"
-  value       = module.jenkins.private_ip
-}
-
 output "jenkins_public_ip" {
   description = "Jenkins EC2 public IP"
   value       = module.jenkins.public_ip
