@@ -1,7 +1,7 @@
 #EKS Cluster
 resource "aws_eks_cluster" "this" {
   name     = var.cluster_name
-  version  = "1.34"
+  version  = "1.36"
   role_arn = var.cluster_role_arn
 
   vpc_config {
