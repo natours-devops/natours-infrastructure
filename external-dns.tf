@@ -1,6 +1,10 @@
 data "terraform_remote_state" "persistent" {
-  backend = "local"
-  config  = { path = "${path.module}/persistent/terraform.tfstate" }
+  backend = "s3"
+  config = {
+    bucket = "natours-terraform-state"
+    key    = "natours/persistent/terraform.tfstate"
+    region = "us-east-1"
+  }
 }
 
 data "aws_route53_zone" "natours_public" {
