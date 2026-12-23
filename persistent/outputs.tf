@@ -27,3 +27,13 @@ output "natours_secret_arn" {
   description = "ARN of the Natours application secret."
   value       = aws_secretsmanager_secret.natours.arn
 }
+
+output "ecr_repository_urls" {
+  description = "Map of service name to ECR repository URL."
+  value       = module.ecr.repository_urls
+}
+
+output "ecr_repository_arns" {
+  description = "Map of service name to ECR repository ARN."
+  value       = module.ecr.repository_arns
+}
