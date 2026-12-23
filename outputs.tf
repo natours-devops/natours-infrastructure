@@ -1,8 +1,3 @@
-# output "private_subnet_ids" {
-#   description = "Private subnet IDs passed to the root"
-#   value       = module.vpc.private_subnet_ids
-# }
-
 output "eks_cluster_name" {
   description = "Name of the EKS cluster."
   value       = module.eks.cluster_name
@@ -47,12 +42,6 @@ output "external_dns_zone_id" {
   description = "ID of the existing public zone used by ExternalDNS."
   value       = local.external_dns.zone_id
 }
-
-output "ecr_repository_urls" {
-  description = "All ECR repository URLs"
-  value       = module.ecr.repository_urls
-}
-
 
 output "sqs_queue_url" {
   description = "Booking confirmed SQS queue URL"

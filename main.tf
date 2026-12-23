@@ -71,24 +71,6 @@ module "eks" {
   node_role_arn    = module.iam.node_role_arn
 }
 
-module "ecr" {
-  source = "./modules/ecr"
-
-  mutability = "IMMUTABLE"
-
-  services = [
-    "natours-frontend-test",
-    "natours-api-gateway-test",
-    "natours-auth-service-test",
-    "natours-tour-service-test",
-    "natours-review-service-test",
-    "natours-booking-service-test",
-    "natours-notification-service-test"
-  ]
-
-  image_count_to_keep = 10
-}
-
 module "sqs" {
   source          = "./modules/sqs"
   queue_name      = var.project_name
@@ -137,7 +119,7 @@ module "jenkins" {
   
   vpc_id = module.vpc.vpc_id
   subnet_id = module.vpc.public_subnet_ids["natours-public-us-east-1a"]
-  ecr_repository_arns = values(module.ecr.repository_arns)
+  ecr_repository_arns = values(data.terraform_remote_state.persistent.outputs.ecr_repository_arns)
   allowed_cidr = var.my_ip_cidr
   alb_security_group_id = module.security_groups.alb_security_group_id
   
